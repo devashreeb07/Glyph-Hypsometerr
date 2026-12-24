@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glyph Hypsometer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="game-shell">
+    <div class="canvas-frame" id="canvasFrame">
+      <canvas id="gameCanvas" width="1280" height="720" aria-label="Glyph Hypsometer Game Canvas"></canvas>
+
+      <!-- Minimal HUD shown during active play -->
+      <header class="hud" id="hud" aria-hidden="true">
+        <div class="hud-pill">
+          <span class="hud-label">Phase</span>
+          <span class="hud-value">I &middot; Court</span>
+        </div>
+        <div class="hud-pill hud-title-mini">
+          <span class="hud-label">Glyph Hypsometer</span>
+          <span class="hud-value" id="hudStatus">Active</span>
+        </div>
+        <div class="hud-actions">
+          <button type="button" class="hud-btn" id="pauseBtn" title="Pause (P / Esc)">Pause</button>
+        </div>
+      </header>
+
+      <!-- Title / Menu Overlay -->
+      <section class="overlay overlay-visible" id="menuOverlay" aria-label="Start Screen">
+        <div class="monolith-card">
+          <p class="eyebrow">Ancient Desert Observatory</p>
+          <h1 class="game-title">Glyph Hypsometer</h1>
+          <p class="subtitle">
+            Sandstone Monolith Court &mdash; Phase 1 Environment Ready
+          </p>
+          <div class="btn-row">
+            <button type="button" class="btn-primary" id="startBtn">Enter Court</button>
+          </div>
+          <p class="controls-hint">
+            <kbd>Enter</kbd> / <kbd>Space</kbd> Start &nbsp;&bull;&nbsp;
+            <kbd>P</kbd> / <kbd>Esc</kbd> Pause &nbsp;&bull;&nbsp;
+            <kbd>R</kbd> Reset View
+          </p>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section class="overlay" id="pauseOverlay" aria-label="Paused" aria-hidden="true">
+        <div class="monolith-card compact">
+          <p class="eyebrow">Court Suspended</p>
+          <h2 class="overlay-heading">Paused</h2>
+          <div class="btn-row">
+            <button type="button" class="btn-primary" id="resumeBtn">Resume</button>
+            <button type="button" class="btn-secondary" id="menuBtn">Main Menu</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
