@@ -53,15 +53,61 @@
         </div>
 
         <!-- How to Play Sub-panel -->
-        <div class="monolith-card info-card hidden" id="howToPlayPanel" aria-label="How to Play">
-          <p class="eyebrow">Field Guide</p>
+        <div class="monolith-card info-card wide-card hidden" id="howToPlayPanel" aria-label="How to Play">
+          <p class="eyebrow">Field Guide &middot; Observatory Controls</p>
           <h2 class="overlay-heading">How to Play</h2>
-          <ul class="info-list">
-            <li><strong>Observe the Monolith:</strong> Study the central hypsometer obelisk and its carved height ticks.</li>
-            <li><strong>Align the Glyphs:</strong> Use precision controls to match the target glyph elevation across the sandstone court.</li>
-            <li><strong>Confirm Reading:</strong> Lock your measurement when the glyph markers resonate in turquoise light.</li>
-            <li><strong>Advance Levels:</strong> Complete readings across desert courts of increasing height and wind intensity.</li>
-          </ul>
+          <div class="howto-grid">
+            <ul class="info-list compact-list">
+              <li>
+                <strong>1. Measurement Cursor:</strong>
+                Glide the brass sighting cursor across the sandstone shaft to align with the glyph scale.
+              </li>
+              <li>
+                <strong>2. Select Nodes:</strong>
+                Pick active measurement nodes along the obelisk shaft to anchor your hypsometer link.
+              </li>
+              <li>
+                <strong>3. Tube Pressure:</strong>
+                Increase or decrease the hypsometer tube pressure until the turquoise meniscus reaches the target elevation.
+              </li>
+              <li>
+                <strong>4. Activate Measurements:</strong>
+                Lock in a pressure reading to etch the glyph beam across the monolith and record the step.
+              </li>
+              <li>
+                <strong>5. Elevation Targets:</strong>
+                Match every required elevation step in the vertical shaft to calibrate the court and advance.
+              </li>
+            </ul>
+
+            <div class="controls-panel" aria-label="Keyboard and Mouse Controls">
+              <h3 class="controls-heading">Keyboard &amp; Mouse Controls</h3>
+              <div class="control-row">
+                <span class="control-action">Move Cursor</span>
+                <span class="control-keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>Arrows</kbd> / Mouse</span>
+              </div>
+              <div class="control-row">
+                <span class="control-action">Select Node</span>
+                <span class="control-keys"><kbd>Tab</kbd> / <kbd>Left Click</kbd></span>
+              </div>
+              <div class="control-row">
+                <span class="control-action">Increase Pressure</span>
+                <span class="control-keys"><kbd>E</kbd> / <kbd>+</kbd> / Scroll Up</span>
+              </div>
+              <div class="control-row">
+                <span class="control-action">Decrease Pressure</span>
+                <span class="control-keys"><kbd>Q</kbd> / <kbd>&minus;</kbd> / Scroll Down</span>
+              </div>
+              <div class="control-row">
+                <span class="control-action">Activate Reading</span>
+                <span class="control-keys"><kbd>Space</kbd> / <kbd>Enter</kbd> / <kbd>Right Click</kbd></span>
+              </div>
+              <div class="control-row">
+                <span class="control-action">Pause / Restart</span>
+                <span class="control-keys"><kbd>P</kbd> / <kbd>Esc</kbd> &bull; <kbd>R</kbd></span>
+              </div>
+            </div>
+          </div>
           <div class="btn-row">
             <button type="button" class="btn-primary" data-back-to-menu>Back to Menu</button>
           </div>
