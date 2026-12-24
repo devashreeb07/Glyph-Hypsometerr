@@ -11,6 +11,12 @@ const hudStatus = document.getElementById("hudStatus");
 const menuOverlay = document.getElementById("menuOverlay");
 const introOverlay = document.getElementById("introOverlay");
 const pauseOverlay = document.getElementById("pauseOverlay");
+const levelCompleteOverlay = document.getElementById("levelCompleteOverlay");
+const levelCompleteTitle = document.getElementById("levelCompleteTitle");
+const levelCompleteBody = document.getElementById("levelCompleteBody");
+const nextLevelBtn = document.getElementById("nextLevelBtn");
+const completeLevelsBtn = document.getElementById("completeLevelsBtn");
+const completeReplayBtn = document.getElementById("completeReplayBtn");
 
 const introChapter = document.getElementById("introChapter");
 const introTitle = document.getElementById("introTitle");
@@ -166,14 +172,55 @@ function syncUI(state) {
   }
 }
 
+function showLevelComplete() {
+  const finished = stateManager.selectedLevel;
+  stateManager.completeLevel(finished);
+  syncLevelCards();
+
+  const hasNext = finished < 4;
+  levelCompleteTitle.textContent = `Level ${finished} Complete`;
+  levelCompleteBody.textContent = hasNext
+    ? `Level ${finished + 1} is now unlocked in the sandstone court.`
+    : "You have completed the Grand Hypsometer Trial!";
+  nextLevelBtn.classList.toggle("hidden", !hasNext);
+
+  levelCompleteOverlay.classList.add("overlay-visible");
+  levelCompleteOverlay.setAttribute("aria-hidden", "false");
+}
+
+function hideLevelComplete() {
+  levelCompleteOverlay.classList.remove("overlay-visible");
+  levelCompleteOverlay.setAttribute("aria-hidden", "true");
+}
+
 const stateManager = new GameStateManager((nextState, prevState) => {
   if (nextState === GAME_STATES.PLAYING && prevState === GAME_STATES.MENU) {
+    hideLevelComplete();
     controller.reset();
   }
   syncUI(nextState);
 });
 const environment = new DesertCourtEnvironment();
-const controller = new PlayerController(canvas);
+const controller = new PlayerController(canvas, null, showLevelComplete);
+
+nextLevelBtn.addEventListener("click", () => {
+  hideLevelComplete();
+  const next = stateManager.selectedLevel + 1;
+  if (stateManager.setLevel(next)) {
+    controller.reset();
+    stateManager.restart();
+  }
+});
+completeLevelsBtn.addEventListener("click", () => {
+  hideLevelComplete();
+  stateManager.returnToMenu();
+  showMenuPanel(levelsPanel);
+});
+completeReplayBtn.addEventListener("click", () => {
+  hideLevelComplete();
+  controller.reset();
+  stateManager.restart();
+});
 
 stateManager.bindKeyboard();
 controller.bindEvents(() => stateManager.current === GAME_STATES.PLAYING);

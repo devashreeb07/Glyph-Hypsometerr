@@ -7,23 +7,30 @@ const DEFAULT_NODES = [
   { id: 4, label: "N4", x: 913, y: 318, targetElevation: 82 },
 ];
 
+const TOLERANCE_PSI = 6;
+
 export class PlayerController {
-  constructor(canvas, onActivateMeasurement) {
+  constructor(canvas, onActivateMeasurement, onLevelComplete) {
     this.canvas = canvas;
     this.onActivateMeasurement = onActivateMeasurement;
+    this.onLevelComplete = onLevelComplete;
 
     this.cursor = { x: GAME_CONFIG.width * 0.5, y: 470, speed: 340 };
     this.keys = new Set();
     this.nodes = DEFAULT_NODES.map((n) => ({
       ...n,
       measured: false,
+      completed: false,
       pulse: 0,
+      etchedElevation: null,
     }));
     this.selectedIndex = 0;
     this.hoveredIndex = -1;
     this.pressure = 50; // 0..100
     this.pressureRate = 48; // per second
+    this.levelCompletedFired = false;
     this.lastPulseMessage = "";
+    this.pulseMessageColor = PALETTE.glyphGlow;
     this.pulseMessageTimer = 0;
 
     this.bound = false;
@@ -35,12 +42,20 @@ export class PlayerController {
     this.selectedIndex = 0;
     this.hoveredIndex = -1;
     this.pressure = 50;
+    this.levelCompletedFired = false;
     this.lastPulseMessage = "";
+    this.pulseMessageColor = PALETTE.glyphGlow;
     this.pulseMessageTimer = 0;
     for (const node of this.nodes) {
       node.measured = false;
+      node.completed = false;
       node.pulse = 0;
+      node.etchedElevation = null;
     }
+  }
+
+  get completedCount() {
+    return this.nodes.filter((n) => n.completed).length;
   }
 
   get selectedNode() {
@@ -68,19 +83,44 @@ export class PlayerController {
   activateMeasurement() {
     const node = this.selectedNode;
     if (!node) return;
+
+    const currentPsi = Math.round(this.pressure);
+    const diff = currentPsi - node.targetElevation;
+    const absDiff = Math.abs(diff);
+    const hit = absDiff <= TOLERANCE_PSI;
+
     node.measured = true;
     node.pulse = 1.0;
 
-    const delta = Math.abs(Math.round(this.pressure) - node.targetElevation);
-    this.lastPulseMessage = `${node.label} etched @ ${Math.round(this.pressure)} PSI (Δ${delta})`;
-    this.pulseMessageTimer = 2.0;
+    if (hit) {
+      node.completed = true;
+      node.etchedElevation = node.targetElevation;
+      this.lastPulseMessage = `${node.label} calibrated! Elevation ${node.targetElevation} etched.`;
+      this.pulseMessageColor = PALETTE.glyphGlow;
+    } else {
+      const hint = diff > 0 ? "Too High — hold S" : "Too Low — hold W";
+      this.lastPulseMessage = `${node.label} off by ${absDiff} PSI (${hint})`;
+      this.pulseMessageColor = "#f0c97e";
+    }
+    this.pulseMessageTimer = 2.4;
 
     if (typeof this.onActivateMeasurement === "function") {
       this.onActivateMeasurement({
         node,
         pressure: this.pressure,
-        delta,
+        delta: absDiff,
+        hit,
       });
+    }
+
+    if (
+      !this.levelCompletedFired &&
+      this.nodes.every((n) => n.completed)
+    ) {
+      this.levelCompletedFired = true;
+      if (typeof this.onLevelComplete === "function") {
+        this.onLevelComplete();
+      }
     }
   }
 
@@ -200,9 +240,11 @@ export class PlayerController {
   }
 
   render(ctx, time) {
+    this.drawVerticalShaft(ctx, time);
     this.drawNodeLinks(ctx, time);
     this.drawNodes(ctx, time);
     this.drawPressureGauge(ctx);
+    this.drawProgressBadge(ctx);
     this.drawCursor(ctx, time);
 
     if (this.pulseMessageTimer > 0 && this.lastPulseMessage) {
@@ -210,10 +252,90 @@ export class PlayerController {
       ctx.globalAlpha = Math.min(1, this.pulseMessageTimer);
       ctx.font = '600 14px system-ui, -apple-system, sans-serif';
       ctx.textAlign = "center";
-      ctx.fillStyle = PALETTE.glyphGlow;
+      ctx.fillStyle = this.pulseMessageColor;
       ctx.fillText(this.lastPulseMessage, GAME_CONFIG.width * 0.5, 118);
       ctx.restore();
     }
+  }
+
+  drawVerticalShaft(ctx, time) {
+    const shaftX = GAME_CONFIG.width * 0.5 - 38;
+    const shaftY = 180;
+    const shaftW = 76;
+    const shaftH = 245;
+
+    ctx.save();
+    // Recessed sandstone shaft interior
+    ctx.fillStyle = "rgba(24, 14, 8, 0.58)";
+    ctx.strokeStyle = "rgba(233, 185, 99, 0.45)";
+    ctx.lineWidth = 2;
+    ctx.fillRect(shaftX, shaftY, shaftW, shaftH);
+    ctx.strokeRect(shaftX, shaftY, shaftW, shaftH);
+
+    // Elevation scale ticks (0..100)
+    for (let step = 0; step <= 10; step += 1) {
+      const y = shaftY + shaftH - (step / 10) * shaftH;
+      const major = step % 2 === 0;
+      ctx.strokeStyle = major
+        ? "rgba(244, 216, 168, 0.55)"
+        : "rgba(244, 216, 168, 0.25)";
+      ctx.lineWidth = major ? 1.5 : 1;
+      ctx.beginPath();
+      ctx.moveTo(shaftX + 4, y);
+      ctx.lineTo(shaftX + (major ? 18 : 11), y);
+      ctx.moveTo(shaftX + shaftW - (major ? 18 : 11), y);
+      ctx.lineTo(shaftX + shaftW - 4, y);
+      ctx.stroke();
+    }
+
+    // Etched target elevation lines for each node
+    for (const node of this.nodes) {
+      const ty = shaftY + shaftH - (node.targetElevation / 100) * shaftH;
+      const isSelected = node === this.selectedNode;
+      ctx.strokeStyle = node.completed
+        ? PALETTE.glyphGlow
+        : isSelected
+        ? "#f0c97e"
+        : "rgba(233, 185, 99, 0.35)";
+      ctx.lineWidth = node.completed ? 3 : isSelected ? 2 : 1.5;
+      ctx.beginPath();
+      ctx.moveTo(shaftX + 12, ty);
+      ctx.lineTo(shaftX + shaftW - 12, ty);
+      ctx.stroke();
+    }
+
+    // Active barometric pressure indicator inside the shaft
+    const py = shaftY + shaftH - (this.pressure / 100) * shaftH;
+    const pulse = 0.75 + Math.sin(time * 5) * 0.2;
+    ctx.strokeStyle = PALETTE.glyphGlow;
+    ctx.globalAlpha = pulse;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(shaftX - 6, py);
+    ctx.lineTo(shaftX + shaftW + 6, py);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  drawProgressBadge(ctx) {
+    const x = GAME_CONFIG.width - 148;
+    const y = 96;
+    ctx.save();
+    ctx.fillStyle = "rgba(30, 18, 10, 0.72)";
+    ctx.strokeStyle = "rgba(233, 185, 99, 0.45)";
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(x, y, 128, 42);
+    ctx.strokeRect(x, y, 128, 42);
+
+    ctx.font = "600 10px system-ui, -apple-system, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(244, 216, 168, 0.75)";
+    ctx.fillText("TARGETS", x + 64, y + 14);
+
+    ctx.font = "700 16px system-ui, -apple-system, sans-serif";
+    ctx.fillStyle = PALETTE.glyphGlow;
+    ctx.fillText(`${this.completedCount} / ${this.nodes.length}`, x + 64, y + 32);
+    ctx.restore();
   }
 
   drawNodeLinks(ctx, time) {
