@@ -173,6 +173,111 @@ body {
   padding: 28px 24px;
 }
 
+.monolith-card.menu-card {
+  width: min(90%, 500px);
+}
+
+.monolith-card.info-card {
+  width: min(90%, 520px);
+  padding: 30px 28px 26px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.menu-btn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.menu-btn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn-restart {
+  border-color: rgba(87, 224, 214, 0.45);
+  color: #bdf6f2;
+}
+
+.info-list {
+  list-style: none;
+  text-align: left;
+  margin: 0 0 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.info-list li {
+  padding: 8px 12px;
+  border-radius: 5px;
+  background: rgba(25, 15, 8, 0.42);
+  border-left: 2px solid var(--gold-accent);
+}
+
+.info-list strong {
+  color: var(--sand-light);
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.level-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(233, 185, 99, 0.35);
+  background: rgba(34, 21, 12, 0.65);
+  color: var(--sand-light);
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, transform 120ms ease;
+}
+
+.level-card:hover {
+  border-color: var(--gold-accent);
+  background: rgba(68, 43, 24, 0.78);
+  transform: translateY(-1px);
+}
+
+.level-card.selected {
+  border-color: var(--glyph-glow);
+  background: rgba(40, 74, 72, 0.45);
+  box-shadow: 0 0 0 1px rgba(87, 224, 214, 0.35) inset;
+}
+
+.level-num {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--gold-accent);
+}
+
+.level-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.level-desc {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
 .eyebrow {
   font-family: system-ui, -apple-system, sans-serif;
   font-size: 11px;

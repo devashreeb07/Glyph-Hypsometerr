@@ -10,10 +10,31 @@ const hudStatus = document.getElementById("hudStatus");
 const menuOverlay = document.getElementById("menuOverlay");
 const pauseOverlay = document.getElementById("pauseOverlay");
 
+const mainMenuPanel = document.getElementById("mainMenuPanel");
+const howToPlayPanel = document.getElementById("howToPlayPanel");
+const rulesPanel = document.getElementById("rulesPanel");
+const levelsPanel = document.getElementById("levelsPanel");
+
 const startBtn = document.getElementById("startBtn");
+const howToPlayBtn = document.getElementById("howToPlayBtn");
+const rulesBtn = document.getElementById("rulesBtn");
+const levelsBtn = document.getElementById("levelsBtn");
+const menuRestartBtn = document.getElementById("menuRestartBtn");
+const playSelectedLevelBtn = document.getElementById("playSelectedLevelBtn");
 const pauseBtn = document.getElementById("pauseBtn");
 const resumeBtn = document.getElementById("resumeBtn");
+const pauseRestartBtn = document.getElementById("pauseRestartBtn");
 const menuBtn = document.getElementById("menuBtn");
+
+const levelCards = document.querySelectorAll(".level-card");
+const backButtons = document.querySelectorAll("[data-back-to-menu]");
+
+function showMenuPanel(panelToShow) {
+  const panels = [mainMenuPanel, howToPlayPanel, rulesPanel, levelsPanel];
+  for (const panel of panels) {
+    panel.classList.toggle("hidden", panel !== panelToShow);
+  }
+}
 
 function configureHiDPICanvas() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -30,6 +51,12 @@ function syncUI(state) {
   menuOverlay.classList.toggle("overlay-visible", isMenu);
   menuOverlay.setAttribute("aria-hidden", String(!isMenu));
 
+  if (isMenu) {
+    showMenuPanel(mainMenuPanel);
+  }
+
+  menuRestartBtn.classList.toggle("hidden", !stateManager.hasStartedSession);
+
   pauseOverlay.classList.toggle("overlay-visible", isPaused);
   pauseOverlay.setAttribute("aria-hidden", String(!isPaused));
 
@@ -37,7 +64,9 @@ function syncUI(state) {
   hud.setAttribute("aria-hidden", String(isMenu));
 
   if (hudStatus) {
-    hudStatus.textContent = isPaused ? "Paused" : "Active";
+    hudStatus.textContent = isPaused
+      ? `Level ${stateManager.selectedLevel} · Paused`
+      : `Level ${stateManager.selectedLevel} · Active`;
   }
   if (pauseBtn) {
     pauseBtn.textContent = isPaused ? "Resume" : "Pause";
@@ -54,8 +83,29 @@ syncUI(stateManager.current);
 window.addEventListener("resize", configureHiDPICanvas);
 
 startBtn.addEventListener("click", () => stateManager.start());
+howToPlayBtn.addEventListener("click", () => showMenuPanel(howToPlayPanel));
+rulesBtn.addEventListener("click", () => showMenuPanel(rulesPanel));
+levelsBtn.addEventListener("click", () => showMenuPanel(levelsPanel));
+menuRestartBtn.addEventListener("click", () => stateManager.restart());
+playSelectedLevelBtn.addEventListener("click", () => stateManager.start());
+
+for (const btn of backButtons) {
+  btn.addEventListener("click", () => showMenuPanel(mainMenuPanel));
+}
+
+for (const card of levelCards) {
+  card.addEventListener("click", () => {
+    const level = card.dataset.level;
+    stateManager.setLevel(level);
+    for (const c of levelCards) {
+      c.classList.toggle("selected", c === card);
+    }
+  });
+}
+
 pauseBtn.addEventListener("click", () => stateManager.togglePause());
 resumeBtn.addEventListener("click", () => stateManager.togglePause());
+pauseRestartBtn.addEventListener("click", () => stateManager.restart());
 menuBtn.addEventListener("click", () => stateManager.returnToMenu());
 
 let lastTimestamp = performance.now();

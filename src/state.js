@@ -5,6 +5,8 @@ export class GameStateManager {
     this.state = GAME_STATES.MENU;
     this.elapsedTime = 0;
     this.activeTime = 0;
+    this.hasStartedSession = false;
+    this.selectedLevel = 1;
     this.onStateChange = onStateChange;
     this.listenersBound = false;
   }
@@ -23,7 +25,22 @@ export class GameStateManager {
     }
   }
 
+  setLevel(level) {
+    const parsed = Number(level);
+    if (Number.isInteger(parsed) && parsed >= 1 && parsed <= 3) {
+      this.selectedLevel = parsed;
+    }
+  }
+
   start() {
+    this.hasStartedSession = true;
+    this.activeTime = 0;
+    this.setState(GAME_STATES.PLAYING);
+  }
+
+  restart() {
+    this.hasStartedSession = true;
+    this.elapsedTime = 0;
     this.activeTime = 0;
     this.setState(GAME_STATES.PLAYING);
   }
@@ -41,11 +58,7 @@ export class GameStateManager {
   }
 
   reset() {
-    this.elapsedTime = 0;
-    this.activeTime = 0;
-    if (this.state === GAME_STATES.PAUSED) {
-      this.setState(GAME_STATES.PLAYING);
-    }
+    this.restart();
   }
 
   update(dt) {
