@@ -7,7 +7,15 @@ const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
 const hud = document.getElementById("hud");
-const hudStatus = document.getElementById("hudStatus");
+const hudBottom = document.getElementById("hudBottom");
+const hudLevel = document.getElementById("hudLevel");
+const hudScore = document.getElementById("hudScore");
+const hudTime = document.getElementById("hudTime");
+const hudHealth = document.getElementById("hudHealth");
+const hudHealthBar = document.getElementById("hudHealthBar");
+const hudPressure = document.getElementById("hudPressure");
+const hudObjective = document.getElementById("hudObjective");
+const hudProgress = document.getElementById("hudProgress");
 const menuOverlay = document.getElementById("menuOverlay");
 const introOverlay = document.getElementById("introOverlay");
 const pauseOverlay = document.getElementById("pauseOverlay");
@@ -161,14 +169,37 @@ function syncUI(state) {
 
   hud.classList.toggle("hud-visible", isPlaying || isPaused);
   hud.setAttribute("aria-hidden", String(isMenu || isIntro));
+  hudBottom.classList.toggle("hud-visible", isPlaying || isPaused);
+  hudBottom.setAttribute("aria-hidden", String(isMenu || isIntro));
 
-  if (hudStatus) {
-    hudStatus.textContent = isPaused
-      ? `Level ${stateManager.selectedLevel} · Paused`
-      : `Level ${stateManager.selectedLevel} · Active`;
-  }
   if (pauseBtn) {
     pauseBtn.textContent = isPaused ? "Resume" : "Pause";
+  }
+}
+
+function formatTime(seconds) {
+  const s = Math.max(0, Math.ceil(seconds));
+  const mins = Math.floor(s / 60);
+  const secs = s % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
+function updateHUD() {
+  hudLevel.textContent = String(stateManager.selectedLevel);
+  hudScore.textContent = String(controller.score);
+  hudTime.textContent = formatTime(controller.remainingTime);
+  hudHealth.textContent = `${controller.health}%`;
+  hudHealthBar.style.width = `${controller.health}%`;
+  hudPressure.textContent = `${Math.round(controller.pressure)} PSI`;
+  hudProgress.textContent = `${controller.completedCount} / ${controller.nodes.length}`;
+
+  const node = controller.selectedNode;
+  if (controller.levelCompletedFired) {
+    hudObjective.textContent = "All targets calibrated!";
+  } else if (node && node.completed) {
+    hudObjective.textContent = `${node.label} complete — select next node`;
+  } else if (node) {
+    hudObjective.textContent = `Calibrate ${node.label} to elevation ${node.targetElevation}`;
   }
 }
 
@@ -301,6 +332,7 @@ function gameLoop(timestamp) {
   }
   if (stateManager.current === GAME_STATES.PLAYING) {
     controller.update(dt);
+    updateHUD();
   }
 
   ctx.clearRect(0, 0, GAME_CONFIG.width, GAME_CONFIG.height);

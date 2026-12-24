@@ -11,20 +11,48 @@
     <div class="canvas-frame" id="canvasFrame">
       <canvas id="gameCanvas" width="1280" height="720" aria-label="Glyph Hypsometer Game Canvas"></canvas>
 
-      <!-- Minimal HUD shown during active play -->
+      <!-- In-game HUD (top bar + bottom strip, non-obstructive) -->
       <header class="hud" id="hud" aria-hidden="true">
-        <div class="hud-pill">
-          <span class="hud-label">Phase</span>
-          <span class="hud-value">I &middot; Court</span>
-        </div>
-        <div class="hud-pill hud-title-mini">
-          <span class="hud-label">Glyph Hypsometer</span>
-          <span class="hud-value" id="hudStatus">Active</span>
+        <div class="hud-group">
+          <div class="hud-pill">
+            <span class="hud-label">Level</span>
+            <span class="hud-value" id="hudLevel">1</span>
+          </div>
+          <div class="hud-pill">
+            <span class="hud-label">Score</span>
+            <span class="hud-value" id="hudScore">0</span>
+          </div>
+          <div class="hud-pill">
+            <span class="hud-label">Time</span>
+            <span class="hud-value" id="hudTime">01:30</span>
+          </div>
+          <div class="hud-pill hud-health-pill">
+            <span class="hud-label">Network Health</span>
+            <div class="hud-meter">
+              <div class="hud-meter-fill" id="hudHealthBar" style="width: 100%"></div>
+            </div>
+            <span class="hud-value hud-inline" id="hudHealth">100%</span>
+          </div>
         </div>
         <div class="hud-actions">
           <button type="button" class="hud-btn" id="pauseBtn" title="Pause (P / Esc)">Pause</button>
         </div>
       </header>
+
+      <footer class="hud-bottom" id="hudBottom" aria-hidden="true">
+        <div class="hud-pill">
+          <span class="hud-label">Pressure</span>
+          <span class="hud-value" id="hudPressure">50 PSI</span>
+        </div>
+        <div class="hud-pill hud-objective-pill">
+          <span class="hud-label">Objective</span>
+          <span class="hud-value" id="hudObjective">Calibrate N1 to elevation 28</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">Progress</span>
+          <span class="hud-value" id="hudProgress">0 / 4</span>
+        </div>
+      </footer>
 
       <!-- Title / Menu Overlay -->
       <section class="overlay overlay-visible" id="menuOverlay" aria-label="Start Screen">

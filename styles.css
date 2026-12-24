@@ -59,12 +59,13 @@ body {
 /* HUD */
 .hud {
   position: absolute;
-  top: 14px;
-  left: 16px;
-  right: 16px;
+  top: 12px;
+  left: 14px;
+  right: 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   pointer-events: none;
   opacity: 0;
   transform: translateY(-6px);
@@ -74,6 +75,65 @@ body {
 .hud.hud-visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+.hud-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hud-bottom {
+  position: absolute;
+  bottom: 12px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.hud-bottom.hud-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hud-objective-pill {
+  flex: 1;
+  max-width: 460px;
+  text-align: center;
+}
+
+.hud-health-pill {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-meter {
+  width: 68px;
+  height: 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  border: 1px solid rgba(233, 185, 99, 0.25);
+}
+
+.hud-meter-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #3fb8af 0%, #6cf0e6 100%);
+  transition: width 160ms ease;
+}
+
+.hud-inline {
+  font-size: 12.5px;
+  min-width: 34px;
 }
 
 .hud-pill {

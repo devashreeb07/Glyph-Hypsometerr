@@ -28,6 +28,9 @@ export class PlayerController {
     this.hoveredIndex = -1;
     this.pressure = 50; // 0..100
     this.pressureRate = 48; // per second
+    this.score = 0;
+    this.health = 100;
+    this.remainingTime = 90; // seconds
     this.levelCompletedFired = false;
     this.lastPulseMessage = "";
     this.pulseMessageColor = PALETTE.glyphGlow;
@@ -42,6 +45,9 @@ export class PlayerController {
     this.selectedIndex = 0;
     this.hoveredIndex = -1;
     this.pressure = 50;
+    this.score = 0;
+    this.health = 100;
+    this.remainingTime = 90;
     this.levelCompletedFired = false;
     this.lastPulseMessage = "";
     this.pulseMessageColor = PALETTE.glyphGlow;
@@ -93,11 +99,15 @@ export class PlayerController {
     node.pulse = 1.0;
 
     if (hit) {
+      if (!node.completed) {
+        this.score += Math.max(100, 250 - absDiff * 20);
+      }
       node.completed = true;
       node.etchedElevation = node.targetElevation;
       this.lastPulseMessage = `${node.label} calibrated! Elevation ${node.targetElevation} etched.`;
       this.pulseMessageColor = PALETTE.glyphGlow;
     } else {
+      this.health = Math.max(0, this.health - 10);
       const hint = diff > 0 ? "Too High — hold S" : "Too Low — hold W";
       this.lastPulseMessage = `${node.label} off by ${absDiff} PSI (${hint})`;
       this.pulseMessageColor = "#f0c97e";
@@ -203,6 +213,10 @@ export class PlayerController {
   }
 
   update(dt) {
+    if (!this.levelCompletedFired && this.remainingTime > 0) {
+      this.remainingTime = Math.max(0, this.remainingTime - dt);
+    }
+
     // Arrow keys: smooth cursor movement
     let vx = 0;
     let vy = 0;
