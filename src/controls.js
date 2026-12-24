@@ -1,10 +1,11 @@
 import { GAME_CONFIG, LEVEL_CONFIGS, PALETTE } from "./config.js";
 
 export class PlayerController {
-  constructor(canvas, onActivateMeasurement, onLevelComplete) {
+  constructor(canvas, onActivateMeasurement, onLevelComplete, onLevelFailed) {
     this.canvas = canvas;
     this.onActivateMeasurement = onActivateMeasurement;
     this.onLevelComplete = onLevelComplete;
+    this.onLevelFailed = onLevelFailed;
 
     this.cursor = { x: GAME_CONFIG.width * 0.5, y: 470, speed: 340 };
     this.keys = new Set();
@@ -18,7 +19,9 @@ export class PlayerController {
     this.score = 0;
     this.health = 100;
     this.remainingTime = LEVEL_CONFIGS[1].timeLimit;
+    this.timeLimit = LEVEL_CONFIGS[1].timeLimit;
     this.levelCompletedFired = false;
+    this.levelFailedFired = false;
     this.lastPulseMessage = "";
     this.pulseMessageColor = PALETTE.glyphGlow;
     this.pulseMessageTimer = 0;
@@ -46,7 +49,9 @@ export class PlayerController {
     this.score = 0;
     this.health = 100;
     this.remainingTime = cfg.timeLimit;
+    this.timeLimit = cfg.timeLimit;
     this.levelCompletedFired = false;
+    this.levelFailedFired = false;
     this.lastPulseMessage = "";
     this.pulseMessageColor = PALETTE.glyphGlow;
     this.pulseMessageTimer = 0;
@@ -121,11 +126,26 @@ export class PlayerController {
 
     if (
       !this.levelCompletedFired &&
+      !this.levelFailedFired &&
+      this.health <= 0
+    ) {
+      this.levelFailedFired = true;
+      if (typeof this.onLevelFailed === "function") {
+        this.onLevelFailed("Network damaged beyond calibration.");
+      }
+    }
+
+    if (
+      !this.levelCompletedFired &&
+      !this.levelFailedFired &&
       this.nodes.every((n) => n.completed)
     ) {
       this.levelCompletedFired = true;
       if (typeof this.onLevelComplete === "function") {
-        this.onLevelComplete();
+        this.onLevelComplete({
+          score: this.score,
+          elapsedSeconds: Math.max(0, this.timeLimit - this.remainingTime),
+        });
       }
     }
   }
@@ -209,8 +229,14 @@ export class PlayerController {
   }
 
   update(dt) {
-    if (!this.levelCompletedFired && this.remainingTime > 0) {
+    if (!this.levelCompletedFired && !this.levelFailedFired && this.remainingTime > 0) {
       this.remainingTime = Math.max(0, this.remainingTime - dt);
+      if (this.remainingTime === 0) {
+        this.levelFailedFired = true;
+        if (typeof this.onLevelFailed === "function") {
+          this.onLevelFailed("Time expired before all elevation targets were etched.");
+        }
+      }
     }
 
     // Arrow keys: smooth cursor movement

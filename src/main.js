@@ -22,9 +22,14 @@ const pauseOverlay = document.getElementById("pauseOverlay");
 const levelCompleteOverlay = document.getElementById("levelCompleteOverlay");
 const levelCompleteTitle = document.getElementById("levelCompleteTitle");
 const levelCompleteBody = document.getElementById("levelCompleteBody");
+const levelCompleteStats = document.getElementById("levelCompleteStats");
 const nextLevelBtn = document.getElementById("nextLevelBtn");
 const completeLevelsBtn = document.getElementById("completeLevelsBtn");
 const completeReplayBtn = document.getElementById("completeReplayBtn");
+const levelFailedOverlay = document.getElementById("levelFailedOverlay");
+const levelFailedBody = document.getElementById("levelFailedBody");
+const retryFailedBtn = document.getElementById("retryFailedBtn");
+const failedMenuBtn = document.getElementById("failedMenuBtn");
 
 const introChapter = document.getElementById("introChapter");
 const introTitle = document.getElementById("introTitle");
@@ -203,25 +208,39 @@ function updateHUD() {
   }
 }
 
-function showLevelComplete() {
+function showLevelComplete(stats) {
   const finished = stateManager.selectedLevel;
   stateManager.completeLevel(finished);
   syncLevelCards();
 
   const hasNext = finished < 4;
-  levelCompleteTitle.textContent = `Level ${finished} Complete`;
+  levelCompleteTitle.textContent = "Level Completed";
   levelCompleteBody.textContent = hasNext
     ? `Level ${finished + 1} is now unlocked in the sandstone court.`
     : "You have completed the Grand Hypsometer Trial!";
+  if (levelCompleteStats && stats) {
+    levelCompleteStats.textContent = `Score: ${stats.score}  •  Time: ${formatTime(stats.elapsedSeconds)}`;
+  }
+  nextLevelBtn.textContent = hasNext ? `Continue to Level ${finished + 1}` : "Done";
   nextLevelBtn.classList.toggle("hidden", !hasNext);
 
   levelCompleteOverlay.classList.add("overlay-visible");
   levelCompleteOverlay.setAttribute("aria-hidden", "false");
 }
 
+function showLevelFailed(reason) {
+  if (levelFailedBody && reason) {
+    levelFailedBody.textContent = reason;
+  }
+  levelFailedOverlay.classList.add("overlay-visible");
+  levelFailedOverlay.setAttribute("aria-hidden", "false");
+}
+
 function hideLevelComplete() {
   levelCompleteOverlay.classList.remove("overlay-visible");
   levelCompleteOverlay.setAttribute("aria-hidden", "true");
+  levelFailedOverlay.classList.remove("overlay-visible");
+  levelFailedOverlay.setAttribute("aria-hidden", "true");
 }
 
 function applyLevel(level) {
@@ -239,7 +258,17 @@ const stateManager = new GameStateManager((nextState, prevState) => {
   syncUI(nextState);
 });
 const environment = new DesertCourtEnvironment();
-const controller = new PlayerController(canvas, null, showLevelComplete);
+const controller = new PlayerController(canvas, null, showLevelComplete, showLevelFailed);
+
+retryFailedBtn.addEventListener("click", () => {
+  hideLevelComplete();
+  applyLevel(stateManager.selectedLevel);
+  stateManager.restart();
+});
+failedMenuBtn.addEventListener("click", () => {
+  hideLevelComplete();
+  stateManager.returnToMenu();
+});
 
 nextLevelBtn.addEventListener("click", () => {
   hideLevelComplete();
