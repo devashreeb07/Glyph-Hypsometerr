@@ -7,6 +7,7 @@ export class GameStateManager {
     this.activeTime = 0;
     this.hasStartedSession = false;
     this.selectedLevel = 1;
+    this.unlockedLevel = 1;
     this.onStateChange = onStateChange;
     this.listenersBound = false;
   }
@@ -27,9 +28,11 @@ export class GameStateManager {
 
   setLevel(level) {
     const parsed = Number(level);
-    if (Number.isInteger(parsed) && parsed >= 1 && parsed <= 3) {
+    if (Number.isInteger(parsed) && parsed >= 1 && parsed <= this.unlockedLevel) {
       this.selectedLevel = parsed;
+      return true;
     }
+    return false;
   }
 
   start() {

@@ -207,6 +207,31 @@ body {
   padding: 7px 10px;
 }
 
+.info-list.rules-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.level-card.locked {
+  opacity: 0.5;
+  cursor: not-allowed;
+  border-style: dashed;
+}
+
+.level-card.locked:hover {
+  transform: none;
+  border-color: rgba(233, 185, 99, 0.35);
+  background: rgba(34, 21, 12, 0.65);
+}
+
+@media (max-width: 720px) {
+  .info-list.rules-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .controls-panel {
   padding: 12px 14px;
   border-radius: 6px;

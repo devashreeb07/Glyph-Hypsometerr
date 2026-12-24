@@ -62,6 +62,7 @@ const levelsPanel = document.getElementById("levelsPanel");
 const startBtn = document.getElementById("startBtn");
 const howToPlayBtn = document.getElementById("howToPlayBtn");
 const rulesBtn = document.getElementById("rulesBtn");
+const rulesContinueBtn = document.getElementById("rulesContinueBtn");
 const levelsBtn = document.getElementById("levelsBtn");
 const menuRestartBtn = document.getElementById("menuRestartBtn");
 const playSelectedLevelBtn = document.getElementById("playSelectedLevelBtn");
@@ -140,6 +141,7 @@ startBtn.addEventListener("click", () => {
 });
 howToPlayBtn.addEventListener("click", () => showMenuPanel(howToPlayPanel));
 rulesBtn.addEventListener("click", () => showMenuPanel(rulesPanel));
+rulesContinueBtn.addEventListener("click", () => stateManager.start());
 levelsBtn.addEventListener("click", () => showMenuPanel(levelsPanel));
 menuRestartBtn.addEventListener("click", () => stateManager.restart());
 playSelectedLevelBtn.addEventListener("click", () => {
@@ -147,7 +149,10 @@ playSelectedLevelBtn.addEventListener("click", () => {
   stateManager.startIntro();
 });
 
-introSkipBtn.addEventListener("click", () => stateManager.start());
+introSkipBtn.addEventListener("click", () => {
+  stateManager.returnToMenu();
+  showMenuPanel(rulesPanel);
+});
 introPrevBtn.addEventListener("click", () => {
   if (introIndex > 0) {
     introIndex -= 1;
@@ -159,7 +164,8 @@ introNextBtn.addEventListener("click", () => {
     introIndex += 1;
     renderIntroSlide();
   } else {
-    stateManager.start();
+    stateManager.returnToMenu();
+    showMenuPanel(rulesPanel);
   }
 });
 
@@ -169,8 +175,8 @@ for (const btn of backButtons) {
 
 for (const card of levelCards) {
   card.addEventListener("click", () => {
-    const level = card.dataset.level;
-    stateManager.setLevel(level);
+    const level = Number(card.dataset.level);
+    if (!stateManager.setLevel(level)) return;
     for (const c of levelCards) {
       c.classList.toggle("selected", c === card);
     }

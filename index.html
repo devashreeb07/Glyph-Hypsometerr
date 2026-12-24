@@ -114,17 +114,21 @@
         </div>
 
         <!-- Game Rules Sub-panel -->
-        <div class="monolith-card info-card hidden" id="rulesPanel" aria-label="Game Rules">
-          <p class="eyebrow">Observatory Code</p>
-          <h2 class="overlay-heading">Game Rules</h2>
-          <ul class="info-list">
-            <li>Each level sets a target glyph elevation on the monolith scale.</li>
-            <li>Closer readings earn higher accuracy ratings and preserve your court streak.</li>
-            <li>Inaccurate readings reduce your remaining calibration attempts.</li>
-            <li>Pause anytime with <kbd>P</kbd> or <kbd>Esc</kbd>, or restart your active run with <kbd>R</kbd>.</li>
+        <div class="monolith-card info-card wide-card hidden" id="rulesPanel" aria-label="Game Rules and Objectives">
+          <p class="eyebrow">Observatory Code &middot; Rules &amp; Objectives</p>
+          <h2 class="overlay-heading">Game Rules &amp; Objectives</h2>
+          <ul class="info-list compact-list rules-grid">
+            <li><strong>Complete All Measurements:</strong> Record every assigned elevation step across the vertical shaft.</li>
+            <li><strong>Maintain Tube Pressure:</strong> Keep the hypsometer pressure balanced within the safe glyph range.</li>
+            <li><strong>Avoid Environmental Hazards:</strong> Watch for desert gusts and heat surges that disturb readings.</li>
+            <li><strong>Respect the Time Limit:</strong> Complete each court&rsquo;s objective before the timer expires where applicable.</li>
+            <li><strong>Limit Network Damage:</strong> Avoid excessive stress or miscalibrated bursts to the obelisk network.</li>
+            <li><strong>Sequential Progression:</strong> Complete each level in order to unlock the next desert court.</li>
+            <li><strong>Locked Levels Restricted:</strong> Locked courts remain sealed until prior elevation targets are certified.</li>
           </ul>
           <div class="btn-row">
-            <button type="button" class="btn-primary" data-back-to-menu>Back to Menu</button>
+            <button type="button" class="btn-secondary" data-back-to-menu>Back to Menu</button>
+            <button type="button" class="btn-primary" id="rulesContinueBtn">Continue</button>
           </div>
         </div>
 
@@ -138,15 +142,15 @@
               <span class="level-name">Sunlit Court</span>
               <span class="level-desc">Calm wind &bull; Standard scale</span>
             </button>
-            <button type="button" class="level-card" data-level="2">
+            <button type="button" class="level-card locked" data-level="2" disabled aria-disabled="true">
               <span class="level-num">II</span>
               <span class="level-name">Dune Corridor</span>
-              <span class="level-desc">Rising haze &bull; Taller pillars</span>
+              <span class="level-desc">Locked &bull; Clear Court I</span>
             </button>
-            <button type="button" class="level-card" data-level="3">
+            <button type="button" class="level-card locked" data-level="3" disabled aria-disabled="true">
               <span class="level-num">III</span>
               <span class="level-name">Dusk Apex</span>
-              <span class="level-desc">High gusts &bull; Fine glyphs</span>
+              <span class="level-desc">Locked &bull; Clear Court II</span>
             </button>
           </div>
           <div class="btn-row">
