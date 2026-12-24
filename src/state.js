@@ -38,6 +38,11 @@ export class GameStateManager {
     this.setState(GAME_STATES.PLAYING);
   }
 
+  startIntro() {
+    this.hasStartedSession = true;
+    this.setState(GAME_STATES.INTRO);
+  }
+
   restart() {
     this.hasStartedSession = true;
     this.elapsedTime = 0;

@@ -8,7 +8,51 @@ const ctx = canvas.getContext("2d");
 const hud = document.getElementById("hud");
 const hudStatus = document.getElementById("hudStatus");
 const menuOverlay = document.getElementById("menuOverlay");
+const introOverlay = document.getElementById("introOverlay");
 const pauseOverlay = document.getElementById("pauseOverlay");
+
+const introChapter = document.getElementById("introChapter");
+const introTitle = document.getElementById("introTitle");
+const introBody = document.getElementById("introBody");
+const introDots = document.querySelectorAll(".intro-dot");
+const introSkipBtn = document.getElementById("introSkipBtn");
+const introPrevBtn = document.getElementById("introPrevBtn");
+const introNextBtn = document.getElementById("introNextBtn");
+
+const INTRO_SLIDES = [
+  {
+    chapter: "Chapter I · The Engineer",
+    title: "The Ancient Elevation Engineer",
+    body: "For centuries, the desert observatory stood silent beneath drifting dunes. You take up the brass plumb and sighting reed of the ancient elevation engineer, awakening the sandstone monolith court once more.",
+  },
+  {
+    chapter: "Chapter II · The Network",
+    title: "Obelisk-Etching Hypsometers",
+    body: "Each court houses a network of carved obelisk-etching hypsometers. When aligned, their turquoise glyph beams link across the sandstone pillars and score precise elevation ticks directly into stone.",
+  },
+  {
+    chapter: "Chapter III · The Mission",
+    title: "Measure the Vertical Shafts",
+    body: "Your mission is to operate the hypsometer network and measure elevation steps across deep vertical shafts. Calibrate every marker accurately before the desert dusk seals the observatory.",
+  },
+];
+
+let introIndex = 0;
+
+function renderIntroSlide() {
+  const slide = INTRO_SLIDES[introIndex];
+  introChapter.textContent = slide.chapter;
+  introTitle.textContent = slide.title;
+  introBody.textContent = slide.body;
+
+  introDots.forEach((dot, idx) => {
+    dot.classList.toggle("active", idx === introIndex);
+  });
+
+  introPrevBtn.classList.toggle("hidden", introIndex === 0);
+  introNextBtn.textContent =
+    introIndex === INTRO_SLIDES.length - 1 ? "Begin Mission" : "Next";
+}
 
 const mainMenuPanel = document.getElementById("mainMenuPanel");
 const howToPlayPanel = document.getElementById("howToPlayPanel");
@@ -45,14 +89,22 @@ function configureHiDPICanvas() {
 
 function syncUI(state) {
   const isMenu = state === GAME_STATES.MENU;
+  const isIntro = state === GAME_STATES.INTRO;
   const isPlaying = state === GAME_STATES.PLAYING;
   const isPaused = state === GAME_STATES.PAUSED;
 
   menuOverlay.classList.toggle("overlay-visible", isMenu);
   menuOverlay.setAttribute("aria-hidden", String(!isMenu));
 
+  introOverlay.classList.toggle("overlay-visible", isIntro);
+  introOverlay.setAttribute("aria-hidden", String(!isIntro));
+
   if (isMenu) {
     showMenuPanel(mainMenuPanel);
+  }
+
+  if (isIntro) {
+    renderIntroSlide();
   }
 
   menuRestartBtn.classList.toggle("hidden", !stateManager.hasStartedSession);
@@ -61,7 +113,7 @@ function syncUI(state) {
   pauseOverlay.setAttribute("aria-hidden", String(!isPaused));
 
   hud.classList.toggle("hud-visible", isPlaying || isPaused);
-  hud.setAttribute("aria-hidden", String(isMenu));
+  hud.setAttribute("aria-hidden", String(isMenu || isIntro));
 
   if (hudStatus) {
     hudStatus.textContent = isPaused
@@ -82,12 +134,34 @@ syncUI(stateManager.current);
 
 window.addEventListener("resize", configureHiDPICanvas);
 
-startBtn.addEventListener("click", () => stateManager.start());
+startBtn.addEventListener("click", () => {
+  introIndex = 0;
+  stateManager.startIntro();
+});
 howToPlayBtn.addEventListener("click", () => showMenuPanel(howToPlayPanel));
 rulesBtn.addEventListener("click", () => showMenuPanel(rulesPanel));
 levelsBtn.addEventListener("click", () => showMenuPanel(levelsPanel));
 menuRestartBtn.addEventListener("click", () => stateManager.restart());
-playSelectedLevelBtn.addEventListener("click", () => stateManager.start());
+playSelectedLevelBtn.addEventListener("click", () => {
+  introIndex = 0;
+  stateManager.startIntro();
+});
+
+introSkipBtn.addEventListener("click", () => stateManager.start());
+introPrevBtn.addEventListener("click", () => {
+  if (introIndex > 0) {
+    introIndex -= 1;
+    renderIntroSlide();
+  }
+});
+introNextBtn.addEventListener("click", () => {
+  if (introIndex < INTRO_SLIDES.length - 1) {
+    introIndex += 1;
+    renderIntroSlide();
+  } else {
+    stateManager.start();
+  }
+});
 
 for (const btn of backButtons) {
   btn.addEventListener("click", () => showMenuPanel(mainMenuPanel));
