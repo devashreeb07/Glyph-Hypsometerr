@@ -79,6 +79,45 @@ function showMenuPanel(panelToShow) {
   for (const panel of panels) {
     panel.classList.toggle("hidden", panel !== panelToShow);
   }
+  if (panelToShow === levelsPanel) {
+    syncLevelCards();
+  }
+}
+
+function syncLevelCards() {
+  for (const card of levelCards) {
+    const level = Number(card.dataset.level);
+    const unlocked = stateManager.isLevelUnlocked(level);
+    const completed = stateManager.isLevelCompleted(level);
+    const selected = stateManager.selectedLevel === level && unlocked;
+
+    card.classList.toggle("locked", !unlocked);
+    card.classList.toggle("selected", selected);
+    card.disabled = !unlocked;
+    card.setAttribute("aria-disabled", String(!unlocked));
+
+    const badge = card.querySelector(".level-badge");
+    const desc = card.querySelector(".level-desc");
+    if (badge) {
+      if (completed) {
+        badge.innerHTML = "&#10003; Completed";
+      } else if (unlocked) {
+        badge.textContent = `Level ${level}`;
+      } else {
+        badge.innerHTML = '<span class="lock-icon" aria-hidden="true">&#128274;</span> Locked';
+      }
+    }
+    if (desc) {
+      if (completed) {
+        desc.textContent = "Completed · Replay anytime";
+      } else if (unlocked) {
+        desc.textContent =
+          level === 1 ? "Available · Standard scale" : "Unlocked · Ready to begin";
+      } else {
+        desc.textContent = `Clear Level ${level - 1} to unlock`;
+      }
+    }
+  }
 }
 
 function configureHiDPICanvas() {
