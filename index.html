@@ -133,24 +133,33 @@
         </div>
 
         <!-- Level Selection Sub-panel -->
-        <div class="monolith-card info-card hidden" id="levelsPanel" aria-label="Level Selection">
-          <p class="eyebrow">Choose Court</p>
+        <div class="monolith-card info-card wide-card hidden" id="levelsPanel" aria-label="Level Selection">
+          <p class="eyebrow">Choose Court &middot; Sequential Progression</p>
           <h2 class="overlay-heading">Level Selection</h2>
-          <div class="level-grid">
+          <div class="level-grid level-grid-4">
             <button type="button" class="level-card selected" data-level="1">
+              <span class="level-badge">Level 1</span>
               <span class="level-num">I</span>
-              <span class="level-name">Sunlit Court</span>
-              <span class="level-desc">Calm wind &bull; Standard scale</span>
+              <span class="level-name">The First Measurement</span>
+              <span class="level-desc">Available &bull; Standard scale</span>
             </button>
             <button type="button" class="level-card locked" data-level="2" disabled aria-disabled="true">
+              <span class="level-badge"><span class="lock-icon" aria-hidden="true">&#128274;</span> Locked</span>
               <span class="level-num">II</span>
-              <span class="level-name">Dune Corridor</span>
-              <span class="level-desc">Locked &bull; Clear Court I</span>
+              <span class="level-name">Reversing Tide Challenge</span>
+              <span class="level-desc">Clear Level 1 to unlock</span>
             </button>
             <button type="button" class="level-card locked" data-level="3" disabled aria-disabled="true">
+              <span class="level-badge"><span class="lock-icon" aria-hidden="true">&#128274;</span> Locked</span>
               <span class="level-num">III</span>
-              <span class="level-name">Dusk Apex</span>
-              <span class="level-desc">Locked &bull; Clear Court II</span>
+              <span class="level-name">The Eroding Monolith</span>
+              <span class="level-desc">Clear Level 2 to unlock</span>
+            </button>
+            <button type="button" class="level-card locked" data-level="4" disabled aria-disabled="true">
+              <span class="level-badge"><span class="lock-icon" aria-hidden="true">&#128274;</span> Locked</span>
+              <span class="level-num">IV</span>
+              <span class="level-name">The Grand Hypsometer Trial</span>
+              <span class="level-desc">Clear Level 3 to unlock</span>
             </button>
           </div>
           <div class="btn-row">

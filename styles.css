@@ -373,6 +373,35 @@ body {
   margin-bottom: 22px;
 }
 
+.level-grid.level-grid-4 {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.level-badge {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--glyph-glow);
+  margin-bottom: 2px;
+}
+
+.level-card.locked .level-badge {
+  color: rgba(244, 216, 168, 0.72);
+}
+
+.lock-icon {
+  font-size: 11px;
+  margin-right: 2px;
+}
+
+@media (max-width: 600px) {
+  .level-grid.level-grid-4 {
+    grid-template-columns: 1fr;
+  }
+}
+
 .level-card {
   display: flex;
   flex-direction: column;

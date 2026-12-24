@@ -28,7 +28,12 @@ export class GameStateManager {
 
   setLevel(level) {
     const parsed = Number(level);
-    if (Number.isInteger(parsed) && parsed >= 1 && parsed <= this.unlockedLevel) {
+    if (
+      Number.isInteger(parsed) &&
+      parsed >= 1 &&
+      parsed <= 4 &&
+      parsed <= this.unlockedLevel
+    ) {
       this.selectedLevel = parsed;
       return true;
     }
