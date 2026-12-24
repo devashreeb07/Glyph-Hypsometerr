@@ -1,6 +1,7 @@
 import { GAME_CONFIG, GAME_STATES } from "./config.js";
 import { DesertCourtEnvironment } from "./environment.js";
 import { GameStateManager } from "./state.js";
+import { PlayerController } from "./controls.js";
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -165,10 +166,17 @@ function syncUI(state) {
   }
 }
 
-const stateManager = new GameStateManager((nextState) => syncUI(nextState));
+const stateManager = new GameStateManager((nextState, prevState) => {
+  if (nextState === GAME_STATES.PLAYING && prevState === GAME_STATES.MENU) {
+    controller.reset();
+  }
+  syncUI(nextState);
+});
 const environment = new DesertCourtEnvironment();
+const controller = new PlayerController(canvas);
 
 stateManager.bindKeyboard();
+controller.bindEvents(() => stateManager.current === GAME_STATES.PLAYING);
 configureHiDPICanvas();
 syncUI(stateManager.current);
 
@@ -182,7 +190,10 @@ howToPlayBtn.addEventListener("click", () => showMenuPanel(howToPlayPanel));
 rulesBtn.addEventListener("click", () => showMenuPanel(rulesPanel));
 rulesContinueBtn.addEventListener("click", () => stateManager.start());
 levelsBtn.addEventListener("click", () => showMenuPanel(levelsPanel));
-menuRestartBtn.addEventListener("click", () => stateManager.restart());
+menuRestartBtn.addEventListener("click", () => {
+  controller.reset();
+  stateManager.restart();
+});
 playSelectedLevelBtn.addEventListener("click", () => {
   introIndex = 0;
   stateManager.startIntro();
@@ -224,7 +235,10 @@ for (const card of levelCards) {
 
 pauseBtn.addEventListener("click", () => stateManager.togglePause());
 resumeBtn.addEventListener("click", () => stateManager.togglePause());
-pauseRestartBtn.addEventListener("click", () => stateManager.restart());
+pauseRestartBtn.addEventListener("click", () => {
+  controller.reset();
+  stateManager.restart();
+});
 menuBtn.addEventListener("click", () => stateManager.returnToMenu());
 
 let lastTimestamp = performance.now();
@@ -238,9 +252,18 @@ function gameLoop(timestamp) {
   if (stateManager.current !== GAME_STATES.PAUSED) {
     environment.update(dt);
   }
+  if (stateManager.current === GAME_STATES.PLAYING) {
+    controller.update(dt);
+  }
 
   ctx.clearRect(0, 0, GAME_CONFIG.width, GAME_CONFIG.height);
   environment.render(ctx, stateManager.elapsedTime);
+  if (
+    stateManager.current === GAME_STATES.PLAYING ||
+    stateManager.current === GAME_STATES.PAUSED
+  ) {
+    controller.render(ctx, stateManager.elapsedTime);
+  }
 
   requestAnimationFrame(gameLoop);
 }
