@@ -6,6 +6,58 @@ export const GAME_CONFIG = {
   windStreakCount: 16,
 };
 
+export const LEVEL_CONFIGS = {
+  1: {
+    name: "The First Measurement",
+    tolerancePsi: 8,
+    timeLimit: 120,
+    hasDesertWinds: false,
+    hasReversingTide: false,
+    nodes: [
+      { id: 1, label: "N1", x: 460, y: 465, targetElevation: 35 },
+      { id: 2, label: "N2", x: 820, y: 465, targetElevation: 72 },
+    ],
+  },
+  2: {
+    name: "Reversing Tide Challenge",
+    tolerancePsi: 6,
+    timeLimit: 105,
+    hasDesertWinds: true,
+    hasReversingTide: true,
+    nodes: [
+      { id: 1, label: "N1", x: 367, y: 318, targetElevation: 28 },
+      { id: 2, label: "N2", x: 515, y: 495, targetElevation: 52 },
+      { id: 3, label: "N3", x: 765, y: 495, targetElevation: 76 },
+    ],
+  },
+  3: {
+    name: "The Eroding Monolith",
+    tolerancePsi: 5,
+    timeLimit: 95,
+    hasDesertWinds: true,
+    hasReversingTide: true,
+    nodes: [
+      { id: 1, label: "N1", x: 367, y: 318, targetElevation: 26 },
+      { id: 2, label: "N2", x: 515, y: 495, targetElevation: 48 },
+      { id: 3, label: "N3", x: 765, y: 495, targetElevation: 68 },
+      { id: 4, label: "N4", x: 913, y: 318, targetElevation: 84 },
+    ],
+  },
+  4: {
+    name: "The Grand Hypsometer Trial",
+    tolerancePsi: 4,
+    timeLimit: 90,
+    hasDesertWinds: true,
+    hasReversingTide: true,
+    nodes: [
+      { id: 1, label: "N1", x: 367, y: 318, targetElevation: 22 },
+      { id: 2, label: "N2", x: 515, y: 495, targetElevation: 44 },
+      { id: 3, label: "N3", x: 765, y: 495, targetElevation: 66 },
+      { id: 4, label: "N4", x: 913, y: 318, targetElevation: 88 },
+    ],
+  },
+};
+
 export const GAME_STATES = {
   MENU: "MENU",
   INTRO: "INTRO",

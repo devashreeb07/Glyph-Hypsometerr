@@ -1,13 +1,4 @@
-import { GAME_CONFIG, PALETTE } from "./config.js";
-
-const DEFAULT_NODES = [
-  { id: 1, label: "N1", x: 367, y: 318, targetElevation: 28 },
-  { id: 2, label: "N2", x: 515, y: 495, targetElevation: 48 },
-  { id: 3, label: "N3", x: 765, y: 495, targetElevation: 66 },
-  { id: 4, label: "N4", x: 913, y: 318, targetElevation: 82 },
-];
-
-const TOLERANCE_PSI = 6;
+import { GAME_CONFIG, LEVEL_CONFIGS, PALETTE } from "./config.js";
 
 export class PlayerController {
   constructor(canvas, onActivateMeasurement, onLevelComplete) {
@@ -17,29 +8,36 @@ export class PlayerController {
 
     this.cursor = { x: GAME_CONFIG.width * 0.5, y: 470, speed: 340 };
     this.keys = new Set();
-    this.nodes = DEFAULT_NODES.map((n) => ({
-      ...n,
-      measured: false,
-      completed: false,
-      pulse: 0,
-      etchedElevation: null,
-    }));
+    this.level = 1;
+    this.tolerancePsi = LEVEL_CONFIGS[1].tolerancePsi;
+    this.nodes = [];
     this.selectedIndex = 0;
     this.hoveredIndex = -1;
     this.pressure = 50; // 0..100
     this.pressureRate = 48; // per second
     this.score = 0;
     this.health = 100;
-    this.remainingTime = 90; // seconds
+    this.remainingTime = LEVEL_CONFIGS[1].timeLimit;
     this.levelCompletedFired = false;
     this.lastPulseMessage = "";
     this.pulseMessageColor = PALETTE.glyphGlow;
     this.pulseMessageTimer = 0;
 
     this.bound = false;
+    this.loadLevel(1);
   }
 
-  reset() {
+  loadLevel(level) {
+    const cfg = LEVEL_CONFIGS[level] || LEVEL_CONFIGS[1];
+    this.level = level;
+    this.tolerancePsi = cfg.tolerancePsi;
+    this.nodes = cfg.nodes.map((n) => ({
+      ...n,
+      measured: false,
+      completed: false,
+      pulse: 0,
+      etchedElevation: null,
+    }));
     this.cursor.x = GAME_CONFIG.width * 0.5;
     this.cursor.y = 470;
     this.selectedIndex = 0;
@@ -47,17 +45,15 @@ export class PlayerController {
     this.pressure = 50;
     this.score = 0;
     this.health = 100;
-    this.remainingTime = 90;
+    this.remainingTime = cfg.timeLimit;
     this.levelCompletedFired = false;
     this.lastPulseMessage = "";
     this.pulseMessageColor = PALETTE.glyphGlow;
     this.pulseMessageTimer = 0;
-    for (const node of this.nodes) {
-      node.measured = false;
-      node.completed = false;
-      node.pulse = 0;
-      node.etchedElevation = null;
-    }
+  }
+
+  reset() {
+    this.loadLevel(this.level);
   }
 
   get completedCount() {
@@ -93,7 +89,7 @@ export class PlayerController {
     const currentPsi = Math.round(this.pressure);
     const diff = currentPsi - node.targetElevation;
     const absDiff = Math.abs(diff);
-    const hit = absDiff <= TOLERANCE_PSI;
+    const hit = absDiff <= this.tolerancePsi;
 
     node.measured = true;
     node.pulse = 1.0;

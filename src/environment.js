@@ -36,22 +36,30 @@ export class DesertCourtEnvironment {
     this.height = GAME_CONFIG.height;
     this.dust = createSeededParticles(GAME_CONFIG.dustCount, this.width, this.height);
     this.streaks = createWindStreaks(GAME_CONFIG.windStreakCount, this.width, this.height);
+    this.windEnabled = false;
+  }
+
+  setWindEnabled(enabled) {
+    this.windEnabled = Boolean(enabled);
   }
 
   update(dt) {
     for (const p of this.dust) {
-      p.x += p.speedX * dt;
-      p.y += p.speedY * dt;
+      const driftScale = this.windEnabled ? 1 : 0.28;
+      p.x += p.speedX * driftScale * dt;
+      p.y += p.speedY * driftScale * dt;
       if (p.x > this.width + 10) p.x = -10;
       if (p.y < -10) p.y = this.height + 10;
       if (p.y > this.height + 10) p.y = -10;
     }
 
-    for (const s of this.streaks) {
-      s.x += s.speed * dt;
-      if (s.x > this.width + s.length) {
-        s.x = -s.length - 20;
-        s.y = 260 + Math.random() * (this.height - 270);
+    if (this.windEnabled) {
+      for (const s of this.streaks) {
+        s.x += s.speed * dt;
+        if (s.x > this.width + s.length) {
+          s.x = -s.length - 20;
+          s.y = 260 + Math.random() * (this.height - 270);
+        }
       }
     }
   }
@@ -365,17 +373,19 @@ export class DesertCourtEnvironment {
   }
 
   drawWindAndDust(ctx, time) {
-    // Soft wind-blown sand streaks
-    ctx.save();
-    ctx.lineWidth = 1.5;
-    for (const s of this.streaks) {
-      ctx.strokeStyle = `rgba(248, 214, 158, ${s.alpha})`;
-      ctx.beginPath();
-      ctx.moveTo(s.x, s.y);
-      ctx.lineTo(s.x + s.length, s.y + Math.sin(time + s.y) * 2);
-      ctx.stroke();
+    // Soft wind-blown sand streaks (disabled on calm levels like Level 1)
+    if (this.windEnabled) {
+      ctx.save();
+      ctx.lineWidth = 1.5;
+      for (const s of this.streaks) {
+        ctx.strokeStyle = `rgba(248, 214, 158, ${s.alpha})`;
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(s.x + s.length, s.y + Math.sin(time + s.y) * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
-    ctx.restore();
 
     // Floating sunlit dust motes
     ctx.save();

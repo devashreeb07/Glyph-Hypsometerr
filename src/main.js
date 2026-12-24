@@ -1,4 +1,4 @@
-import { GAME_CONFIG, GAME_STATES } from "./config.js";
+import { GAME_CONFIG, GAME_STATES, LEVEL_CONFIGS } from "./config.js";
 import { DesertCourtEnvironment } from "./environment.js";
 import { GameStateManager } from "./state.js";
 import { PlayerController } from "./controls.js";
@@ -224,10 +224,17 @@ function hideLevelComplete() {
   levelCompleteOverlay.setAttribute("aria-hidden", "true");
 }
 
+function applyLevel(level) {
+  const cfg = LEVEL_CONFIGS[level] || LEVEL_CONFIGS[1];
+  controller.loadLevel(level);
+  environment.setWindEnabled(cfg.hasDesertWinds);
+  updateHUD();
+}
+
 const stateManager = new GameStateManager((nextState, prevState) => {
   if (nextState === GAME_STATES.PLAYING && prevState === GAME_STATES.MENU) {
     hideLevelComplete();
-    controller.reset();
+    applyLevel(stateManager.selectedLevel);
   }
   syncUI(nextState);
 });
@@ -238,7 +245,7 @@ nextLevelBtn.addEventListener("click", () => {
   hideLevelComplete();
   const next = stateManager.selectedLevel + 1;
   if (stateManager.setLevel(next)) {
-    controller.reset();
+    applyLevel(next);
     stateManager.restart();
   }
 });
